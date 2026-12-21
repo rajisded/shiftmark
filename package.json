@@ -1,9 +1,9 @@
 {
-  "name": "nobars",
+  "name": "shiftmark",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node build.js",
+    "build": "node init && node build.js",
     "test": "npm run build && node --test"
   },
   "dependencies": {

@@ -3,40 +3,52 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'">
-<title>NoBars • Equipment inspections</title>
+<title>Shiftmark — Offline inspection log</title>
 <style>/*CSS*/</style>
-<header><b><i>▂▄▆</i> NoBars</b><a href="index.html" download="NoBars.html">Download offline app ↓</a></header>
+<header>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M1 17 11 2h24l-6 9H15l-4 6zm34 2L25 34H1l6-9h14l4-6z"/><path fill="#da6133" d="M16 13h11l-7 10H9z"/></svg>Shiftmark</div>
+<nav><button id="write" aria-pressed="true">Record</button><button id="read" aria-pressed="false">Receive &amp; log <span id="count">0</span></button></nav>
+<a href="index.html" download="Shiftmark.html"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>Get offline app</a>
+</header>
 <main>
-<small>FIELD OPERATIONS &nbsp; / &nbsp; 01</small>
-<h1>Equipment inspections</h1>
-<p>Record on one device. Scan into another. Both can stay offline.</p>
-<nav><button id="write" aria-pressed="true">Record</button><button id="read" aria-pressed="false">Receive &amp; export <span id="count">0</span></button></nav>
 <section id="editor">
+<div class="actions heading"><h1>New inspection</h1><button id="example">Load sample ↗</button></div>
+<div class="workspace">
 <form autocomplete="off">
+<div class="actions rule"><strong><i>01</i> Equipment details</strong><button type="reset">Clear</button></div>
 <div class="pair"><label>Asset ID<input name="asset" required maxlength="32" placeholder="PUMP-04"></label><label>Inspector<input name="person" required maxlength="32" placeholder="Initials or name"></label></div>
-<label>Site or area<input name="site" required maxlength="48" placeholder="North plant"></label>
-<div class="pair"><label>Local inspection time<input name="when" required type="datetime-local"></label><label>Finding<select name="result" required><option value="">Choose…</option><option>Normal</option><option>Monitor</option><option>Fault</option></select></label></div>
-<label>Observation<textarea name="note" required maxlength="180" rows="4" placeholder="Reading, condition or issue observed"></textarea></label>
-<div class="actions"><button type="button" id="example">Load sample</button><button type="reset">Clear</button></div>
+<div class="pair"><label>Site or area<input name="site" required maxlength="48" placeholder="North plant"></label><label>Local inspection time<input name="when" required type="datetime-local"></label></div>
+<strong class="rule"><i>02</i> Inspection findings</strong>
+<fieldset><legend>Condition</legend>
+<label><input type="radio" required name="result" value="Normal">Normal</label>
+<label><input type="radio" name="result" value="Monitor">Monitor</label>
+<label><input type="radio" name="result" value="Fault">Fault</label>
+</fieldset>
+<label><span class="actions">Observation<output id="chars">0 / 180</output></span><textarea name="note" required maxlength="180" rows="3" placeholder="Record a reading or describe what you noticed…"></textarea></label>
 </form>
 <aside>
-<small>TRANSFER CODE</small>
-<canvas width="720" height="720" aria-label="QR code containing inspection data"></canvas>
+<div class="actions"><strong>Transfer QR</strong><small id="state">Draft</small></div>
+<div class="square">
+<canvas hidden width="720" height="720" aria-label="QR code containing inspection data"></canvas>
+<div id="empty">
+<svg width="84" height="84" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 80 80" aria-hidden="true"><path d="M5 23V5h18m34 0h18v18m0 34v18H57M23 75H5V57M20 20h14v14H20zM46 20h14v14H46zM20 46h14v14H20zM46 46h7v7h7m0-10v5M46 55v6h6"/></svg>
+<span id="progress"></span></div></div>
 <p role="status" id="status"></p>
-<button id="save" class="primary">Save QR image ↓</button>
-</aside>
+<button id="save">Save QR image ↓</button>
+</aside></div>
 </section>
 <section id="receiver" hidden>
-<h2>Receive an inspection</h2>
-<p>Take a photo or choose a saved NoBars QR. Keep the whole square in frame. Review the record before adding it.</p>
+<h1>Receive &amp; log</h1>
+<div class="workspace">
+<div><div class="actions rule"><strong>Session log</strong><button id="csv" disabled>Export CSV ↓</button></div>
+<p>Export before closing or reloading. Records stay in this tab.</p>
+<div id="records"></div></div>
+<aside><strong>Import inspection</strong><p>Photograph the entire QR on the other device or select a saved image.</p>
 <label class="upload">Scan or upload QR<input id="photo" type="file" accept="image/*"></label>
 <p id="message" role="status"></p>
-<div id="review" hidden><dl></dl><button id="accept" class="primary">Add to log</button> <button id="cancel">Discard</button></div>
-<div class="actions"><h2>Session log</h2><button id="csv" disabled>Export CSV ↓</button></div>
-<p>Export before closing or reloading. This log lives only in this tab.</p>
-<div id="records"></div>
-</section>
-<footer>Anyone with the QR can read or reproduce it. Verify the source. No automatic sync or backup. <a href="https://github.com/rajisded/nobars">GitHub ↗</a></footer>
+<div id="review" hidden><dl></dl><button id="accept">Add to log</button> <button id="cancel">Discard</button></div></aside>
+</div></section>
+<footer>Anyone with a code can read it. Verify the source before importing. <a href="https://github.com/rajisded/shiftmark">GitHub ↗</a></footer>
 </main>
 <script>/*JS*/</script>
 </html>

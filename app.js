@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s)
 const form=$('form'), canvas=$('canvas'), ctx=canvas.getContext('2d')
 const names=['Asset ID','Inspector','Site','Local time','Finding','Observation']
 const log=new Map()
-const prefix='NoBars/1 '
+const prefix='Shiftmark/1 '
 let pending,dirty=false
 function now(){
   const d=new Date()
@@ -23,7 +23,11 @@ function render(){
   const payload=prefix+JSON.stringify(row)
   const bytes=new TextEncoder().encode(payload).length
   const error=!valid(row)?'Complete all fields to generate a code.':bytes>500?'Shorten by '+(bytes-500)+' bytes.':''
-  $('#save').disabled=!!error
+  $('#save').disabled=canvas.hidden=!!error
+  $('#empty').hidden=!error
+  $('#state').textContent=error?'Draft':'Ready'
+  $('#chars').textContent=form.elements.note.value.length+' / 180'
+  $('#progress').textContent=row.filter(Boolean).length+' of 6 fields complete'
   $('#status').textContent=error||row[0]+' · '+row[4]+' · '+bytes+' bytes'
   ctx.fillStyle=error?'#f2f5f8':'white'
   ctx.fillRect(0,0,720,720)
@@ -41,7 +45,8 @@ form.onreset=()=>queueMicrotask(()=>{form.elements.when.value=now();render()})
 $('#example').onclick=()=>{
   if(form.elements.asset.value && !confirm('Replace this record with sample data?')) return
   const sample=['PUMP-04','A. Rao','North plant / Bay 3',now(),'Monitor','Discharge pressure 3.2 bar. Intermittent vibration at start-up.']
-  sample.forEach((v,i)=>form.elements[i].value=v)
+  const fields=['asset','person','site','when','result','note']
+  fields.forEach((key,i)=>form.elements[key].value=sample[i])
   render()
 }
 function download(url,name){
@@ -90,8 +95,9 @@ $('#photo').onchange=async e=>{
     c.height=img.height*scale
     g.drawImage(img,0,0,c.width,c.height)
     const code=jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height)
-    if(!code?.data.startsWith(prefix)||code.binaryData.length>500) throw Error()
-    const row=JSON.parse(code.data.slice(prefix.length))
+    const format=[prefix,'NoBars/1 '].find(tag=>code?.data.startsWith(tag))
+    if(!format||code.binaryData.length>500) throw Error()
+    const row=JSON.parse(code.data.slice(format.length))
     if(!valid(row)) throw Error()
     if(log.has(JSON.stringify(row))) return clearReview('Duplicate — already in this log.')
     pending=row
@@ -99,7 +105,7 @@ $('#photo').onchange=async e=>{
     $('#review').hidden=false
     $('#message').textContent='Check the source and all fields before adding.'
   }catch{
-    clearReview('No valid NoBars record found. Try a closer, well-lit photo or the original PNG.')
+    clearReview('No valid Shiftmark record found. Try a closer, well-lit photo or the original PNG.')
   }finally{
     URL.revokeObjectURL(url)
     input.value=''
