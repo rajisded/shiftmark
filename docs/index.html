@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NoBars — Offline festival meetup cards</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><i>▂▄▆</i> NoBars</strong><a href="https://github.com/rajisded/nobars">GitHub ↗</a></header>
+<main>
+<section>
+<small>01 / FESTIVAL MEETUP KIT</small>
+<h1>Lost the signal?<br><em>Find your crew.</em></h1>
+<p>Make a meetup pass before the gates open. Scan the QR in airplane mode to read the entire plan.</p>
+<div class="row"><b>Your plan</b><button id="reset">Clear example</button></div>
+<form autocomplete="off">
+<label>Festival or group<input name="group" maxlength="44" required value="Echo Fields"></label>
+<label>When and where<textarea name="meet" required maxlength="110" rows="2">Sat 14 Jun · 8:30 PM
+Under the red arch at Gate 2</textarea></label>
+<label>Set times or stops<textarea name="sets" maxlength="140" rows="3">6:00 PM   River Stage
+9:00 PM   Main Stage</textarea></label>
+<label>If we miss each other<textarea name="backup" maxlength="110" rows="2">Wait 15 minutes, then meet at the north shuttle sign at 11 PM.</textarea></label>
+</form>
+<p class="hint">Anyone with the pass can read it. Leave private details out. Edits stay in this tab.</p>
+</section>
+<aside>
+<canvas width="1000" height="1440" aria-label="Meetup pass preview"></canvas>
+<div class="row"><span id="status" role="status"></span><button id="copy">Copy plan</button></div>
+<button id="save">Save pass ↓ PNG</button>
+<p class="hint">Use a reader that shows plain text. Save the image to your phone before heading out.</p>
+</aside>
+</main>
+<script src="app.min.js"></script>
+</html>
