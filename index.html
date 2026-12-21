@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; form-action 'none'; base-uri 'none'">
+<title>NoBars • Equipment inspections</title>
+<style>/*CSS*/</style>
+<header><b><i>▂▄▆</i> NoBars</b><a href="index.html" download="NoBars.html">Download offline app ↓</a></header>
+<main>
+<small>FIELD OPERATIONS &nbsp; / &nbsp; 01</small>
+<h1>Equipment inspections</h1>
+<p>Record on one device. Scan into another. Both can stay offline.</p>
+<nav><button id="write" aria-pressed="true">Record</button><button id="read" aria-pressed="false">Receive &amp; export <span id="count">0</span></button></nav>
+<section id="editor">
+<form autocomplete="off">
+<div class="pair"><label>Asset ID<input name="asset" required maxlength="32" placeholder="PUMP-04"></label><label>Inspector<input name="person" required maxlength="32" placeholder="Initials or name"></label></div>
+<label>Site or area<input name="site" required maxlength="48" placeholder="North plant"></label>
+<div class="pair"><label>Local inspection time<input name="when" required type="datetime-local"></label><label>Finding<select name="result" required><option value="">Choose…</option><option>Normal</option><option>Monitor</option><option>Fault</option></select></label></div>
+<label>Observation<textarea name="note" required maxlength="180" rows="4" placeholder="Reading, condition or issue observed"></textarea></label>
+<div class="actions"><button type="button" id="example">Load sample</button><button type="reset">Clear</button></div>
+</form>
+<aside>
+<small>TRANSFER CODE</small>
+<canvas width="720" height="720" aria-label="QR code containing inspection data"></canvas>
+<p role="status" id="status"></p>
+<button id="save" class="primary">Save QR image ↓</button>
+</aside>
+</section>
+<section id="receiver" hidden>
+<h2>Receive an inspection</h2>
+<p>Take a photo or choose a saved NoBars QR. Keep the whole square in frame. Review the record before adding it.</p>
+<label class="upload">Scan or upload QR<input id="photo" type="file" accept="image/*"></label>
+<p id="message" role="status"></p>
+<div id="review" hidden><dl></dl><button id="accept" class="primary">Add to log</button> <button id="cancel">Discard</button></div>
+<div class="actions"><h2>Session log</h2><button id="csv" disabled>Export CSV ↓</button></div>
+<p>Export before closing or reloading. This log lives only in this tab.</p>
+<div id="records"></div>
+</section>
+<footer>Anyone with the QR can read or reproduce it. Verify the source. No automatic sync or backup. <a href="https://github.com/rajisded/nobars">GitHub ↗</a></footer>
+</main>
+<script>/*JS*/</script>
+</html>

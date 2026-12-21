@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild app.js --bundle --minify --legal-comments=inline --outfile=docs/app.min.js",
+    "build": "node build.js",
     "test": "npm run build && node --test"
   },
   "dependencies": {

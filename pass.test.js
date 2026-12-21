@@ -1,45 +1,40 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-import jsQR from 'jsqr'
 import {readFile} from 'node:fs/promises'
-test('offline pass on mobile and desktop',async t=>{
+test('offline handoff between isolated devices',async t=>{
   const browser=await chromium.launch({channel:'chrome'})
   t.after(()=>browser.close())
-  const page=await browser.newPage({viewport:{width:390,height:844}})
-  await page.context().setOffline(true)
-  await page.goto(new URL('./docs/index.html',import.meta.url).href)
-  const checkWidth=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-  await checkWidth()
-  const verify=async()=>{
-    const download=page.waitForEvent('download')
-    await page.click('#save')
-    const png=await readFile(await (await download).path())
-    const [data,width,height]=await page.evaluate(async base64=>{
-      const img=new Image()
-      img.src='data:image/png;base64,'+base64
-      await img.decode()
-      const c=document.createElement('canvas')
-      c.width=600
-      c.height=614
-      const ctx=c.getContext('2d')
-      ctx.drawImage(img,0,614-img.height)
-      return [Array.from(ctx.getImageData(0,0,600,614).data),600,614]
-    },png.toString('base64'))
-    return jsQR(new Uint8ClampedArray(data),width,height)?.data
-  }
-  assert.match(await verify(),/north shuttle sign at 11 PM\.$/)
-  await page.click('#reset')
-  assert.ok(await page.isDisabled('#save'))
-  await page.fill('input','दिल्ली 🎵')
-  await page.fill('[name=meet]','Gate 4 · 9 PM')
-  assert.equal(await verify(),'NoBars / दिल्ली 🎵\n\nMEET\nGate 4 · 9 PM')
-  await page.fill('[name=sets]','界'.repeat(140))
-  assert.ok(await page.isDisabled('#save'))
-  page.once('dialog',dialog=>dialog.accept())
-  await page.click('#reset')
-  await page.click('#reset')
-  await page.setViewportSize({width:1360,height:1000})
-  await checkWidth()
-  if(process.env.PREVIEW) await page.screenshot({path:'preview.png',fullPage:true})
+  const [sender,receiver]=await Promise.all([1360,390].map(async width=>{
+    const page=await browser.newPage({viewport:{width,height:960}})
+    page.setDefaultTimeout(5000)
+    await page.context().setOffline(true)
+    await page.goto(new URL('./docs/index.html',import.meta.url).href)
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    return page
+  }))
+  assert.ok(await sender.isDisabled('#save'))
+  await sender.click('#example')
+  if(process.env.PREVIEW) await sender.screenshot({path:'preview.png',fullPage:true})
+  await sender.fill('textarea','=1+2, "दिल्ली" 🎵')
+  const save=sender.waitForEvent('download')
+  await sender.click('#save')
+  const path=await (await save).path()
+  await receiver.click('#read')
+  const upload=()=>receiver.setInputFiles('#photo',path)
+  await upload()
+  await receiver.click('#accept')
+  assert.equal(await receiver.textContent('#count'),'1')
+  await upload()
+  await receiver.getByText(/Duplicate/).waitFor()
+  await receiver.setInputFiles('#photo',{name:'invalid.png',mimeType:'image/png',buffer:Buffer.from('bad')})
+  await receiver.getByText(/No valid/).waitFor()
+  const exported=receiver.waitForEvent('download')
+  await receiver.click('#csv')
+  const csv=await readFile(await (await exported).path(),'utf8')
+  assert.match(csv,/PUMP-04/)
+  assert.ok(csv.includes(`"'=1+2, ""दिल्ली"" 🎵"`))
+  assert.equal(csv.split('\r\n').length,2)
+  await sender.fill('textarea','界'.repeat(180))
+  assert.ok(await sender.isDisabled('#save'))
 })
